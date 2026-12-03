@@ -4,11 +4,12 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
-## Unreleased
+## v0.3.16 (2026-12-03)
 
 - The agent is told which file types the pipe uploads from the workdir, and
   to zip anything else. It used to be told every workdir file is linked, so
-  it announced a `.step` file as attached and the reply carried no link.
+  it announced a `.step` file as attached and the reply carried no link
+  (#84).
 
 ## v0.3.15 (2026-11-17)
 
