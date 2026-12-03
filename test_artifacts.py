@@ -224,4 +224,17 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ("a.mp3", "b.wav", "c.m4a"):
         check(f"{name} uploaded as audio", (types.get(name) or "").startswith("audio/"), types.get(name))
 
+# ---- the prompt names every uploaded type, and only those upload ----
+missing = [e for e in mod._ARTIFACT_EXTENSIONS if f" {e}" not in mod._ARTIFACTS_PROMPT]
+check("prompt lists every artifact extension", not missing, missing)
+check("prompt does not list an unsupported type", ".step" not in mod._ARTIFACTS_PROMPT)
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    before = mod._snapshot_artifacts([root])
+    touch(root, "part.step")
+    touch(root, "part.zip")
+    uploaded.clear()
+    inline([root], before, "user")
+    check("unlisted type is skipped, its zip uploads", [u.rsplit("_", 1)[-1] for u in uploaded] == ["part.zip"], uploaded)
+
 report("artifact tests passed")

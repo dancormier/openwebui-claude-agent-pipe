@@ -71,10 +71,17 @@ def _iter_artifact_files(scan_dirs: List[Path]) -> "list[Path]":
     return seen
 
 
+# The list is built from the set the walker matches, so the two cannot drift.
+# Without it the agent announced a .step file as attached and nothing was
+# linked: an unlisted extension is skipped with no error to react to.
 _ARTIFACTS_PROMPT = (
     "Files you write into the workdir are uploaded and linked automatically "
-    "after your reply, as a paperclip line. Never link a workdir file by its "
-    "filesystem path: that path is not a URL the client can open."
+    "after your reply, as a paperclip line, but only these types: "
+    + " ".join(sorted(_ARTIFACT_EXTENSIONS))
+    + ". Any other type is skipped without an error: put it in a .zip in the "
+    "workdir, and never say a file is attached unless its type is listed. "
+    "Never link a workdir file by its filesystem path: that path is not a "
+    "URL the client can open."
 )
 
 _warned_base_urls: Set[str] = set()
