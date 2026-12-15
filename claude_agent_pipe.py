@@ -2091,7 +2091,12 @@ _DOWNLOAD_EXTENSIONS = {
     ".mp3",
     ".wav",
     ".m4a",
+    ".stl",
+    ".3mf",
 }
+# Python's mimetypes maps .stl to a certificate trust list type and has no
+# entry for .3mf.
+_MIME_OVERRIDES = {".stl": "model/stl", ".3mf": "model/3mf"}
 _ARTIFACT_EXTENSIONS = _IMAGE_EXTENSIONS | _DOWNLOAD_EXTENSIONS
 # Open WebUI's /api/v1/files/{id}/content route serves only text/plain and
 # PDF inline; every other content type gets Content-Disposition: attachment,
@@ -2255,6 +2260,8 @@ async def _inline_new_artifacts(
         is_image = ext in _IMAGE_EXTENSIONS
         if ext in _INLINE_TEXT_EXTENSIONS:
             mime = "text/plain"
+        elif ext in _MIME_OVERRIDES:
+            mime = _MIME_OVERRIDES[ext]
         else:
             mime = mimetypes.guess_type(path.name)[0] or (
                 "image/png" if is_image else "application/octet-stream"

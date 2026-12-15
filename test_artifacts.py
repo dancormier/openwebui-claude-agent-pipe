@@ -224,6 +224,18 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ("a.mp3", "b.wav", "c.m4a"):
         check(f"{name} uploaded as audio", (types.get(name) or "").startswith("audio/"), types.get(name))
 
+# ---- 3D print files upload with model MIME types ----
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    before = mod._snapshot_artifacts([root])
+    for name in ("clip.stl", "plate.3mf"):
+        touch(root, name)
+    forms.clear()
+    inline([root], before, "user")
+    types = {f["filename"]: f["meta"]["content_type"] for f in forms}
+    check("clip.stl uploaded as model/stl", types.get("clip.stl") == "model/stl", types.get("clip.stl"))
+    check("plate.3mf uploaded as model/3mf", types.get("plate.3mf") == "model/3mf", types.get("plate.3mf"))
+
 # ---- the prompt names every uploaded type, and only those upload ----
 missing = [e for e in mod._ARTIFACT_EXTENSIONS if f" {e}" not in mod._ARTIFACTS_PROMPT]
 check("prompt lists every artifact extension", not missing, missing)
