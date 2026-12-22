@@ -2,7 +2,7 @@
 title: Claude Code
 description: Run Claude Code's agent loop from inside OpenWebUI chats via the Claude Agent SDK.
 author: Thomas Friedel, Dan Cormier
-version: 0.3.17
+version: 0.3.18
 license: MIT
 requirements: claude-agent-sdk>=0.2.152
 """
