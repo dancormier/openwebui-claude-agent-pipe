@@ -4,6 +4,10 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
+## Unreleased
+
+- The cold-resume warning shows a cost for Claude Opus 5.6 and Sonnet 5.6.
+
 ## v0.3.17 (2026-12-15)
 
 - 3D print files (`.stl`, `.3mf`) an agent writes into the chat workdir
