@@ -4,9 +4,11 @@ _COLD_WARN_TTL_SECONDS = 30 * 60
 # context as a cache write, billed at 2x base input. Unknown models get no
 # figure rather than a guessed one.
 _INPUT_USD_PER_MTOK = {
+    "claude-opus-5-6": 4,
     "claude-opus-5-5": 4,
     "claude-opus-5": 5,
     "claude-fable-5-1": 10,
+    "claude-sonnet-5-6": 2,
     "claude-sonnet-5": 2,
     "claude-haiku-4-5": 1,
 }
