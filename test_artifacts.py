@@ -21,11 +21,15 @@ forms = []
 
 
 class _Storage:
+    """Newer Open WebUI returns the size where older releases return the
+    bytes. `mode` flips the stub so both shapes are exercised."""
+    mode = "bytes"
+
     @staticmethod
     def upload_file(handle, name, tags):
         data = handle.read()
         uploaded.append(name)
-        return data, f"/store/{name}"
+        return (len(data) if _Storage.mode == "size" else data), f"/store/{name}"
 
 
 class _Files:
@@ -154,6 +158,22 @@ with tempfile.TemporaryDirectory() as tmp:
         _Files.mode = "sync"
     check("async row insert yields an inline image", "![chart.png]" in text, text)
     check("no un-awaited coroutine warning path", "not linkable" not in text, text)
+
+# ---- upload_file returning bytes or a size both record the file size ----
+for mode in ("bytes", "size"):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        before = mod._snapshot_artifacts([root])
+        touch(root, "report.md", b"hello")
+        forms.clear()
+        _Storage.mode = mode
+        try:
+            text = "".join(inline([root], before, "user"))
+        finally:
+            _Storage.mode = "bytes"
+        check(f"upload returning {mode}: file is linked", "[report.md](" in text, text)
+        sizes = [f["meta"]["size"] for f in forms]
+        check(f"upload returning {mode}: size recorded", sizes == [5], sizes)
 
 # ---- insert_new_file returning None is reported, not linked ----
 with tempfile.TemporaryDirectory() as tmp:

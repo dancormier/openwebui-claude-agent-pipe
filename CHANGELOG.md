@@ -4,6 +4,12 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
+## Unreleased
+
+- Files an agent writes into the workdir are linked again on Open WebUI
+  0.14.1 and later, where the storage upload returns the file size instead of
+  its bytes.
+
 ## v0.3.18 (2026-12-21)
 
 - The cold-resume warning shows a cost for Claude Opus 5.6 and Sonnet 5.6 (#88).
