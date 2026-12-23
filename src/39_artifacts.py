@@ -197,7 +197,9 @@ async def _inline_new_artifacts(
         storage_filename = f"{file_id}_{path.name}"
         try:
             with path.open("rb") as handle:
-                contents, storage_path = Storage.upload_file(
+                # First element is the file bytes or its size, depending on the
+                # Open WebUI version; the stat size above works for both.
+                _, storage_path = Storage.upload_file(
                     handle,
                     storage_filename,
                     {
@@ -221,7 +223,7 @@ async def _inline_new_artifacts(
                     meta={
                         "name": path.name,
                         "content_type": mime,
-                        "size": len(contents),
+                        "size": size,
                     },
                 ),
             ))
