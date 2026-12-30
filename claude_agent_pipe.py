@@ -3918,7 +3918,9 @@ class Pipe:
         # so this is what later turns' usage popovers read from.
         self._rate_limits: Dict[str, Dict[str, Any]] = {}
 
-    def pipes(self) -> List[Dict[str, str]]:
+    # Open WebUI 0.14 rewrites a plain `def` hook to `async def` when it saves
+    # a function, so a sync `pipes` makes the stored copy differ from the release.
+    async def pipes(self) -> List[Dict[str, str]]:
         entries = [{"id": "claude-code", "name": "Claude Code"}]
         for m in [m.strip() for m in self.valves.MODELS.split(",") if m.strip()]:
             entries.append({"id": f"claude-code-{m}", "name": f"Claude Code ({m})"})
