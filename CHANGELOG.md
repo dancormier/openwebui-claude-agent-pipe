@@ -4,6 +4,12 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
+## Unreleased
+
+- New `MAX_ARTIFACT_MB` valve (default 50, 1-500) sets the largest single
+  file uploaded as an artifact. It replaces the hardcoded 50 MiB limit, so
+  image-heavy turns can raise it alongside `MAX_ARTIFACTS_PER_TURN` (#45).
+
 ## v0.3.19 (2026-12-30)
 
 - `search_chats` and `read_chat` read messages from the `chat_message` table

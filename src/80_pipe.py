@@ -292,6 +292,18 @@
                 "which the same incident did with 1,972 inline images."
             ),
         )
+        MAX_ARTIFACT_MB: int = Field(
+            default=50,
+            ge=1,
+            le=500,
+            description=(
+                "Largest single file (MiB) uploaded and linked as an artifact "
+                "(1-500). Larger files are skipped with a note. Raise it "
+                "together with MAX_ARTIFACTS_PER_TURN when a turn delivers "
+                "big files. The 500 ceiling bounds how large one upload can "
+                "get."
+            ),
+        )
         PUBLIC_BASE_URL: str = Field(
             default="",
             description=(
@@ -1155,6 +1167,7 @@
                             self.valves.MAX_ARTIFACTS_PER_TURN,
                             self.valves.MAX_INLINE_IMAGES,
                             artifact_base_url,
+                            max_artifact_bytes=self.valves.MAX_ARTIFACT_MB * 1024 * 1024,
                         ):
                             yield chunk
                         if inflight is not None and inflight.superseded:
