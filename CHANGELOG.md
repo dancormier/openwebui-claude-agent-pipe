@@ -4,6 +4,14 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
+## Unreleased
+
+- `search_chats` and `read_chat` read messages from the `chat_message` table
+  that Open WebUI 0.14 moved them to. On 0.14 they found chats by title only
+  and returned empty transcripts. Chats still stored in the `chat` JSON
+  column are read as before. A two-letter search term now matches whole
+  words only.
+
 ## v0.3.18 (2026-12-21)
 
 - The cold-resume warning shows a cost for Claude Opus 5.6 and Sonnet 5.6 (#88).
