@@ -17,8 +17,9 @@ def _build_chats_mcp_server(
 ):
     """Return (mcp_config, tool_names) for search_chats / read_chat, or
     (None, []) when there is no user to scope to. Read-only sqlite over the
-    `chat` table, always filtered by the calling user's id: the tools can
-    never see another user's chats, whatever the model asks for."""
+    `chat` and `chat_message` tables, always filtered by the calling user's
+    id: the tools can never see another user's chats, whatever the model
+    asks for."""
     if not user_id:
         return None, []
 
@@ -57,17 +58,13 @@ def _build_chats_mcp_server(
         try:
             con = _connect()
             try:
-                rows = con.execute(
-                    "select id, title, updated_at, archived, chat from chat "
-                    "where user_id = ? order by updated_at desc limit ?",
-                    (user_id, _CHAT_SEARCH_MAX_ROWS),
-                ).fetchall()
+                rows, messages = _fetch_search_rows(con, user_id)
             finally:
                 con.close()
         except Exception as exc:
             log.warning("search_chats failed: %s", exc)
             return _text(f"Chat search unavailable: {exc}")
-        hits = _search_chat_rows(rows, query, limit, exclude_id=current_chat_id)
+        hits = _search_chat_rows(rows, query, limit, exclude_id=current_chat_id, messages=messages)
         return _text(_format_chat_hits(hits, query))
 
     @tool(
@@ -93,10 +90,7 @@ def _build_chats_mcp_server(
         try:
             con = _connect()
             try:
-                row = con.execute(
-                    "select title, updated_at, chat from chat where id = ? and user_id = ?",
-                    (cid, user_id),
-                ).fetchone()
+                row = _fetch_chat(con, cid, user_id)
             finally:
                 con.close()
         except Exception as exc:
@@ -104,9 +98,9 @@ def _build_chats_mcp_server(
             return _text(f"Chat read unavailable: {exc}")
         if row is None:
             return _text(f"No chat {cid!r} in your history.")
-        title, updated_at, blob = row
+        title, updated_at, turns = row
         when = time.strftime("%Y-%m-%d %H:%M", time.localtime(updated_at or 0))
-        body = _chat_transcript(_chat_turns(blob), max_chars)
+        body = _chat_transcript(turns, max_chars)
         return _text(f"# {title or '(untitled)'} · last updated {when}\n\n{body}")
 
     server = create_sdk_mcp_server("chats", "0.1", tools=[_search, _read])
