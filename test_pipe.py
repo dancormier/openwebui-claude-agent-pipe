@@ -287,4 +287,23 @@ check("prompt says to write first and names in_reply", "first write" in mod._ASK
 result, sent = run_ask({"questions": [choice]}, 900)
 check("no form client: no_ui as before", result["status"] == "no_ui" and "ask_in_reply" in result, result)
 
+# Open WebUI 0.14 saves a function with every plain `def` hook rewritten to
+# `async def`. A sync hook therefore makes the stored copy differ from the
+# release file, which a byte-for-byte deploy check reports as a failed update.
+import ast
+import inspect
+
+from _loader import resolve_pipe
+
+HOOKS = ("pipe", "pipes", "inlet", "request", "outlet", "stream", "action", "event")
+pipe_class = next(
+    n for n in ast.parse(resolve_pipe().read_text(encoding="utf-8")).body
+    if isinstance(n, ast.ClassDef) and n.name == "Pipe"
+)
+sync_hooks = [n.name for n in pipe_class.body if isinstance(n, ast.FunctionDef) and n.name in HOOKS]
+check("no Pipe hook is a plain def", not sync_hooks, sync_hooks)
+check("pipes is a coroutine function", inspect.iscoroutinefunction(mod.Pipe.pipes))
+entries = asyncio.run(mod.Pipe().pipes())
+check("pipes lists the default model first", entries[0] == {"id": "claude-code", "name": "Claude Code"}, entries)
+
 report("pipe turn-loop tests passed")

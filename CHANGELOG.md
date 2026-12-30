@@ -4,6 +4,13 @@ Patches on top of [tfriedel/openwebui-claude-code](https://github.com/tfriedel/o
 commit `5bbc1fc`, in the order they landed. Numbering matches the pipe's own
 comments and the pull requests that introduced them.
 
+## Unreleased
+
+- `pipes` is `async def`. Open WebUI 0.14 rewrites a plain `def` hook to
+  `async def` when it saves a function, so the stored copy differed from
+  the release file by that one line. The stored copy now matches the release
+  byte for byte. CI uses `actions/checkout@v7`.
+
 ## v0.3.19 (2026-12-30)
 
 - `search_chats` and `read_chat` read messages from the `chat_message` table
