@@ -129,6 +129,7 @@ async def _inline_new_artifacts(
     max_artifacts_per_turn: int = _MAX_ARTIFACTS_PER_TURN,
     max_inline_images: int = _MAX_INLINE_IMAGES,
     base_url: str = "",
+    max_artifact_bytes: int = _MAX_ARTIFACT_BYTES,
 ) -> List[str]:
     """Upload artifacts new or modified since `before` to OpenWebUI's file
     store, and return markdown referencing the served URLs.
@@ -176,9 +177,9 @@ async def _inline_new_artifacts(
             size = path.stat().st_size
         except OSError:
             continue
-        if size > _MAX_ARTIFACT_BYTES:
+        if size > max_artifact_bytes:
             chunks.append(
-                f"\n\n_(Skipped {path.name}: {size // 1024 // 1024} MiB exceeds {_MAX_ARTIFACT_BYTES // 1024 // 1024} MiB limit.)_\n"
+                f"\n\n_(Skipped {path.name}: {size // 1024 // 1024} MiB exceeds {max_artifact_bytes // 1024 // 1024} MiB limit.)_\n"
             )
             continue
 

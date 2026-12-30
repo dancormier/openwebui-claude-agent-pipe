@@ -2318,6 +2318,7 @@ async def _inline_new_artifacts(
     max_artifacts_per_turn: int = _MAX_ARTIFACTS_PER_TURN,
     max_inline_images: int = _MAX_INLINE_IMAGES,
     base_url: str = "",
+    max_artifact_bytes: int = _MAX_ARTIFACT_BYTES,
 ) -> List[str]:
     """Upload artifacts new or modified since `before` to OpenWebUI's file
     store, and return markdown referencing the served URLs.
@@ -2365,9 +2366,9 @@ async def _inline_new_artifacts(
             size = path.stat().st_size
         except OSError:
             continue
-        if size > _MAX_ARTIFACT_BYTES:
+        if size > max_artifact_bytes:
             chunks.append(
-                f"\n\n_(Skipped {path.name}: {size // 1024 // 1024} MiB exceeds {_MAX_ARTIFACT_BYTES // 1024 // 1024} MiB limit.)_\n"
+                f"\n\n_(Skipped {path.name}: {size // 1024 // 1024} MiB exceeds {max_artifact_bytes // 1024 // 1024} MiB limit.)_\n"
             )
             continue
 
@@ -3863,6 +3864,18 @@ class Pipe:
                 "which the same incident did with 1,972 inline images."
             ),
         )
+        MAX_ARTIFACT_MB: int = Field(
+            default=50,
+            ge=1,
+            le=500,
+            description=(
+                "Largest single file (MiB) uploaded and linked as an artifact "
+                "(1-500). Larger files are skipped with a note. Raise it "
+                "together with MAX_ARTIFACTS_PER_TURN when a turn delivers "
+                "big files. The 500 ceiling bounds how large one upload can "
+                "get."
+            ),
+        )
         PUBLIC_BASE_URL: str = Field(
             default="",
             description=(
@@ -4726,6 +4739,7 @@ class Pipe:
                             self.valves.MAX_ARTIFACTS_PER_TURN,
                             self.valves.MAX_INLINE_IMAGES,
                             artifact_base_url,
+                            max_artifact_bytes=self.valves.MAX_ARTIFACT_MB * 1024 * 1024,
                         ):
                             yield chunk
                         if inflight is not None and inflight.superseded:

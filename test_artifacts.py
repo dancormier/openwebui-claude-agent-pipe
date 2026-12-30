@@ -249,4 +249,15 @@ with tempfile.TemporaryDirectory() as tmp:
     inline([root], before, "user")
     check("unlisted type is skipped, its zip uploads", [u.rsplit("_", 1)[-1] for u in uploaded] == ["part.zip"], uploaded)
 
+# ---- configured size cap replaces the default per-file limit ----
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    before = mod._snapshot_artifacts([root])
+    touch(root, "small.md", b"x" * (1024 * 1024))
+    touch(root, "big.md", b"x" * (3 * 1024 * 1024))
+    uploaded.clear()
+    text = "".join(inline([root], before, "user", max_artifact_bytes=2 * 1024 * 1024))
+    check("file under custom size cap uploads", [u.rsplit("_", 1)[-1] for u in uploaded] == ["small.md"], uploaded)
+    check("file over custom size cap is skipped", "Skipped big.md: 3 MiB exceeds 2 MiB limit" in text, text)
+
 report("artifact tests passed")
