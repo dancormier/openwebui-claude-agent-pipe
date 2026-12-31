@@ -9,10 +9,13 @@ comments and the pull requests that introduced them.
 - New `MAX_ARTIFACT_MB` valve (default 50, 1-500) sets the largest single
   file uploaded as an artifact. It replaces the hardcoded 50 MiB limit, so
   image-heavy turns can raise it alongside `MAX_ARTIFACTS_PER_TURN` (#45).
+
+## v0.3.20 (2026-12-30)
+
 - `pipes` is `async def`. Open WebUI 0.14 rewrites a plain `def` hook to
   `async def` when it saves a function, so the stored copy differed from
   the release file by that one line. The stored copy now matches the release
-  byte for byte. CI uses `actions/checkout@v7`.
+  byte for byte. CI uses `actions/checkout@v7` (#94).
 
 ## v0.3.19 (2026-12-30)
 
